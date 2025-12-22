@@ -73,7 +73,8 @@ class HomeFragment : Fragment() {
                 if (query.length >= 3) {
                     viewModel.searchMovies(query)
                 } else if (query.isEmpty()) {
-                    viewModel.clearSearch()
+                    // Reload popular movies when search is cleared
+                    viewModel.loadPopularMovies()
                 }
             }
         }
@@ -91,6 +92,7 @@ class HomeFragment : Fragment() {
             if (movies.isEmpty()) {
                 binding.rvMovies.visibility = View.GONE
                 binding.tvEmptyState.visibility = View.VISIBLE
+                binding.tvEmptyState.text = "Search for movies to see results"
             } else {
                 binding.rvMovies.visibility = View.VISIBLE
                 binding.tvEmptyState.visibility = View.GONE
@@ -100,6 +102,10 @@ class HomeFragment : Fragment() {
 
         viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
             binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+            // Hide empty state while loading
+            if (isLoading) {
+                binding.tvEmptyState.visibility = View.GONE
+            }
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { error ->

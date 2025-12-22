@@ -82,7 +82,7 @@ class MovieDetailFragment : Fragment() {
                 binding.tvYear.text = it.year
                 binding.tvRating.text = "⭐ ${it.imdbRating ?: "N/A"}/10"
                 binding.tvGenre.text = it.genre ?: "N/A"
-                binding.tvRuntime.text = it.runtime ?: "N/A"
+                binding.tvRuntime.text = "⏱ ${it.runtime ?: "N/A"}"
                 binding.tvPlot.text = it.plot ?: "No plot available"
                 binding.tvDirector.text = it.director ?: "N/A"
                 binding.tvActors.text = it.actors ?: "N/A"

@@ -6,8 +6,10 @@ A modern Android application for browsing and managing your favorite movies usin
 
 ### Core Features
 1. **Home Screen (Halaman Utama)**
-   - Search bar for finding movies
-   - Grid layout displaying movie results
+   - **Auto-load popular movies** on startup (NEW! ✨)
+   - Search bar for finding specific movies
+   - Grid layout displaying movie results (2 columns)
+   - Random popular categories: Batman, Marvel, Star Wars, Avengers
    - Click on any movie to view details
 
 2. **Movie Detail Screen (Halaman Detail)**
@@ -81,26 +83,72 @@ The app follows **MVVM (Model-View-ViewModel)** architecture with clear separati
 
 ## 📱 Setup Instructions
 
-### 1. Get OMDB API Key
+### ⚠️ IMPORTANT: API Key Required!
+
+**The app will NOT work without a valid OMDB API key!**
+
+If you see "list movie tidak muncul" (movie list not showing), it's because the API key is not configured yet.
+
+### 1. Get OMDB API Key (FREE)
 1. Visit [https://www.omdbapi.com/apikey.aspx](https://www.omdbapi.com/apikey.aspx)
-2. Register for a free API key
-3. Check your email and activate your API key
+2. Select **FREE** plan (1,000 requests/day)
+3. Enter your email address
+4. Check your email and **click the activation link**
+5. Copy your API key (format: `abc12345`)
 
 ### 2. Configure API Key
-Open the following files and replace `YOUR_API_KEY_HERE` with your actual API key:
+Open this file: `app/src/main/java/com/example/beemovie/util/ApiConfig.kt`
 
-- `app/src/main/java/com/example/beemovie/ui/viewmodel/HomeViewModel.kt`
-- `app/src/main/java/com/example/beemovie/ui/viewmodel/MovieDetailViewModel.kt`
-- `app/src/main/java/com/example/beemovie/ui/viewmodel/FavoritesViewModel.kt`
-
+Change this line:
 ```kotlin
-private val apiKey = "your_actual_api_key_here"
+const val OMDB_API_KEY = "YOUR_API_KEY_HERE"  // ❌ Won't work!
+```
+
+To (replace with YOUR actual API key):
+```kotlin
+const val OMDB_API_KEY = "abc12345"  // ✅ Your real API key
 ```
 
 ### 3. Build and Run
 1. Open the project in Android Studio
-2. Sync Gradle files
+2. **Build > Rebuild Project**
 3. Run on an emulator or physical device (Android 7.0+ / API 24+)
+
+### 4. Test the App
+1. Open Home tab
+2. Type "batman" in the search box (minimum 3 characters)
+3. Wait 2-3 seconds
+4. Movie list should appear! 🎉
+
+---
+
+### 🔍 Troubleshooting
+
+**Problem: List movie tidak muncul?**
+
+**Check these files for detailed solutions:**
+- `TROUBLESHOOTING_LIST_TIDAK_MUNCUL.md` - Complete troubleshooting guide
+- `STATUS_PERBAIKAN.md` - Status of improvements
+- `UPDATE_API_KEY.md` - Quick API key update guide
+
+**Quick checks:**
+1. ✅ API key activated via email?
+2. ✅ No typos in API key?
+3. ✅ Rebuild project after updating API key?
+4. ✅ Typed at least 3 characters in search?
+5. ✅ Internet connection working?
+
+**View Logcat for debugging:**
+```
+Filter: "HomeViewModel" or "MovieRepository"
+```
+
+You should see:
+```
+D/HomeViewModel: Searching movies with query: batman
+D/MovieRepository: API Response: code=200, isSuccessful=true
+D/MovieRepository: Success: Found 10 movies
+```
 
 ## 📊 Database Structure
 
