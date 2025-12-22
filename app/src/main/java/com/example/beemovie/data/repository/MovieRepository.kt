@@ -1,5 +1,6 @@
 package com.example.beemovie.data.repository
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import com.example.beemovie.data.local.dao.MovieDao
 import com.example.beemovie.data.model.Movie
@@ -16,6 +17,7 @@ class MovieRepository(
     private val apiService: OmdbApiService,
     private val apiKey: String
 ) {
+    private val TAG = "MovieRepository"
 
     /**
      * Get all favorite movies from local database
@@ -30,18 +32,30 @@ class MovieRepository(
     suspend fun searchMovies(query: String, page: Int = 1): Result<List<Movie>> {
         return withContext(Dispatchers.IO) {
             try {
+                Log.d(TAG, "Calling API: query=$query, page=$page, apiKey=${apiKey.take(4)}****")
                 val response = apiService.searchMovies(apiKey, query, page)
+
+                Log.d(TAG, "API Response: code=${response.code()}, isSuccessful=${response.isSuccessful}")
+
                 if (response.isSuccessful) {
                     val body = response.body()
+                    Log.d(TAG, "Response body: Response=${body?.response}, Error=${body?.error}")
+
                     if (body?.response == "True" && body.search != null) {
+                        Log.d(TAG, "Success: Found ${body.search.size} movies")
                         Result.success(body.search)
                     } else {
-                        Result.failure(Exception(body?.error ?: "Unknown error"))
+                        val error = body?.error ?: "Unknown error"
+                        Log.e(TAG, "API returned error: $error")
+                        Result.failure(Exception(error))
                     }
                 } else {
-                    Result.failure(Exception("API error: ${response.code()}"))
+                    val error = "API error: ${response.code()} - ${response.message()}"
+                    Log.e(TAG, error)
+                    Result.failure(Exception(error))
                 }
             } catch (e: Exception) {
+                Log.e(TAG, "Exception during API call", e)
                 Result.failure(e)
             }
         }
